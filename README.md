@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lake Pass — Marina Booking Platform (MVP)
 
-## Getting Started
+A boat-rental marketplace connecting marinas and consumers, built for the Lake
+Pass hiring challenge. One Next.js codebase delivers all three surfaces from
+the PRD:
 
-First, run the development server:
+| Surface | URL | What it does |
+| --- | --- | --- |
+| **Consumer experience** | `/` | Airbnb-style discovery (search by lake/date/type/guests/price + sort), boat pages with live availability, checkout with add-ons + waiver, QR ticket. **Accounts** with driver's license / insurance / emergency contact (AES-256-GCM encrypted) + saved payment method, **wishlist**, **saved searches**, **post-trip reviews**, and a **partner-marina map** |
+| **Embeddable booking widget** | `/embed-demo` | Two-line `<script>` embed any marina can paste into their own website — themable, auto-resizing iframe (`/widget/[slug]` + `public/embed.js`) |
+| **Marina dashboard** | `/dashboard` | Fleet CRUD, bookings list + month calendar, manual bookings, QR/code check-in & check-out, maintenance blackouts, add-ons, **customer records** (lifetime value + history), revenue/utilization analytics, marina profile management, widget snippet generator |
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run db:push   # create schema (embedded Postgres — no install needed)
+npm run db:seed   # 4 marinas, 15 boats, ~380 bookings, reviews
+npm run dev       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> No Postgres? No problem — with `DATABASE_URL` unset, the app runs on
+> [PGlite](https://pglite.dev) (embedded Postgres, stored in `./.pglite`).
+> Same SQL dialect, same Drizzle schema as production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Demo dashboard logins (password `lakepass123`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Email | Role | Marina |
+| --- | --- | --- |
+| `owner@eaglecove.demo` | Owner | Eagle Cove Marina (Table Rock Lake, MO) |
+| `manager@eaglecove.demo` | Manager | Eagle Cove Marina |
+| `dock@eaglecove.demo` | Staff (limited nav) | Eagle Cove Marina |
+| `owner@kimberling.demo` | Owner | Kimberling City Boat Co. |
+| `owner@lakemurray.demo` | Owner | Lake Murray Adventures (OK) |
+| `owner@tippspoint.demo` | Owner | Tipps Point Rentals |
 
-## Learn More
+### Demo consumer account (password `lakepass123`)
 
-To learn more about Next.js, take a look at the following resources:
+`demo@lakepass.app` — Alex Rivera, preloaded with trips, a wishlist, saved
+searches, an encrypted license/insurance profile and a saved card. Or just
+create a fresh account at `/account`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Suggested demo path
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. `/account` → sign in as `demo@lakepass.app` (see the encrypted profile,
+   wishlist, saved searches)
+2. `/` → search (try a price filter + sort) → boat page → checkout pre-fills
+   from the profile and offers the saved card → QR ticket
+3. `/trips` → open a completed trip → leave a review
+4. `/embed-demo` → book the same fleet from a fake marina website
+5. `/login` as `owner@eaglecove.demo` → watch the bookings appear, check one
+   in at `/dashboard/checkin`, browse `/dashboard/customers`, analytics, calendar
 
-## Deploy on Vercel
+## Production deploy (Vercel + Neon)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Create a free [Neon](https://neon.tech) Postgres database, copy the
+   connection string.
+2. `npx vercel` in this directory (or import the repo in the Vercel UI).
+3. Set env vars: `DATABASE_URL`, `AUTH_SECRET` (any long random string).
+4. Push schema + seed from your machine:
+   ```powershell
+   $env:DATABASE_URL = "postgresql://…"; npm run db:push; npm run db:seed
+   ```
+5. Redeploy / open the production URL.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Full architecture, database design, assumptions, tradeoffs and roadmap:
+**[DOCUMENTATION.md](./DOCUMENTATION.md)**
