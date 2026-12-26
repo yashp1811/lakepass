@@ -65,3 +65,7 @@ create a fresh account at `/account`.
 
 Full architecture, database design, assumptions, tradeoffs and roadmap:
 **[DOCUMENTATION.md](./DOCUMENTATION.md)**
+
+## License
+
+[MIT](./LICENSE)
